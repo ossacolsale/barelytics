@@ -123,7 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sh scripts/stage-admin-ui.sh
-      - uses: ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94 # v1
+      - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
