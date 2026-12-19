@@ -4,11 +4,16 @@ All notable changes to Barelytics are documented here.
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-19
+
+### Security
+
+- Update the Ruby integration lockfile to sqlite3 2.10.2 across all supported native platforms (GHSA-4fqr-96q8-xrfx).
+- Pin release workflow actions to immutable commits and disable reusable dependency caches in release builds.
+
 ### Changed
 
 - Run CI on pull requests and pushes to `main`, cancel superseded runs for each ref, and keep package builds on the CI runners. Release builds retain their intermediate artifacts for seven days.
-
-## 1.2.1 — 2026-11-06
 
 ### Fixed
 
