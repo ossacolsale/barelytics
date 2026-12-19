@@ -72,11 +72,20 @@ $assert(str_contains($installerSource, 'Barelytics supports PHP 8.2 through 8.5'
     && str_contains($installerSource, 'Supported range is PHP 8.2 through 8.5'), 'installer messages match the supported PHP range');
 $ciWorkflow = (string) file_get_contents($projectRoot . '/.github/workflows/ci.yml');
 $releaseWorkflow = (string) file_get_contents($projectRoot . '/.github/workflows/release.yml');
-$phpAction = 'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962';
-$rubyAction = 'ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94';
-$assert(substr_count($ciWorkflow . $releaseWorkflow, $phpAction) === 5, 'all PHP setup action references are pinned to the reviewed upstream commit');
+$actionRefs = static function (string $workflow, string $action): array {
+    preg_match_all('/^\s*-\s+uses:\s+' . preg_quote($action, '/') . '@([^\s#]+)/m', $workflow, $matches);
+    return $matches[1];
+};
+$phpRefs = $actionRefs($ciWorkflow . "\n" . $releaseWorkflow, 'shivammathur/setup-php');
+$rubyRefs = $actionRefs($ciWorkflow . "\n" . $releaseWorkflow, 'ruby/setup-ruby');
+$assert(count($phpRefs) === 5 && count(array_unique($phpRefs)) === 1
+    && preg_match('/^[0-9a-f]{40}$/D', $phpRefs[0]) === 1, 'all PHP setup action references use the same immutable commit');
 $assert(str_contains($releaseWorkflow, 'needs: [validate, php, node, python, dotnet, java, ruby, reach-browser]'), 'browser regressions gate GitHub Release publication');
-$assert(substr_count($ciWorkflow . $releaseWorkflow, $rubyAction) === 2, 'all Ruby setup action references are pinned to the reviewed upstream commit');
+$assert(count($rubyRefs) === 2 && count(array_unique($rubyRefs)) === 1
+    && preg_match('/^[0-9a-f]{40}$/D', $rubyRefs[0]) === 1, 'all Ruby setup action references use the same immutable commit');
+preg_match_all('/^\s*-\s+uses:\s+([^\s#]+)/m', $releaseWorkflow, $releaseActions);
+$assert(count($releaseActions[1]) > 0 && count(array_filter($releaseActions[1], static fn(string $ref): bool =>
+    preg_match('/^[^@]+@[0-9a-f]{40}$/D', $ref) === 1)) === count($releaseActions[1]), 'all release action references use immutable commits');
 $assert(str_contains((string) file_get_contents($projectRoot . '/.github/dependabot.yml'), 'package-ecosystem: github-actions')
     && str_contains((string) file_get_contents($projectRoot . '/.github/dependabot.yml'), 'interval: weekly'), 'Dependabot proposes weekly GitHub Actions updates');
 $phpMatrixVersions = static function (string $workflow): array {

@@ -41,6 +41,14 @@ try {
     const browser = await engine.launch(launch);
     console.log(`${name}: ${browser.version()}`);
     const visit = async (context, path='/article') => { const page=await context.newPage(); await page.goto(base+path, {waitUntil:'networkidle'}); return page; };
+    const signIn = async page => {
+      await page.goto(base+'/barelytics/admin.php',{waitUntil:'networkidle'});
+      await page.locator('[name=password]').fill('synthetic-browser-admin-password');
+      await page.getByRole('button',{name:'Sign in',exact:true}).click();
+      // The login POST regenerates the session and redirects. Wait for the
+      // authenticated document before another navigation can interrupt it.
+      await page.locator('.section-nav a').first().waitFor({state:'visible'});
+    };
     const caseRun = async (label, run) => {
       if (process.env.REACH_CASE_FILTER && !label.includes(process.env.REACH_CASE_FILTER)) return;
       configure({}); enabled(true); pageEnabled(false); reset();
@@ -215,8 +223,7 @@ try {
       });
       await caseRun('Page Reach: administration toggles feature without HTML changes', async(context,attempts)=>{
         enabled(false);const page=await visit(context);const admin=await context.newPage();
-        await admin.goto(base+'/barelytics/admin.php',{waitUntil:'networkidle'});
-        await admin.locator('[name=password]').fill('synthetic-browser-admin-password');await admin.getByRole('button',{name:'Sign in',exact:true}).click();
+        await signIn(admin);
         await admin.goto(base+'/barelytics/admin.php#privacy',{waitUntil:'networkidle'});
         await admin.locator('[name=daily_page_reach_enabled]').check();await admin.locator('[name=confirmation]').check();
         await admin.getByRole('button',{name:'Save settings',exact:true}).click();
@@ -335,9 +342,7 @@ try {
         const page = await visit(context), html = await page.locator('script').evaluate(node => node.outerHTML);
         assert.equal(await page.evaluate(() => window.__storageReads), 0); assert.equal(prepares.length, 0);
         const admin = await context.newPage();
-        await admin.goto(base+'/barelytics/admin.php', {waitUntil:'networkidle'});
-        await admin.locator('[name=password]').fill('synthetic-browser-admin-password');
-        await admin.getByRole('button', {name:'Sign in', exact:true}).click();
+        await signIn(admin);
         await admin.goto(base+'/barelytics/admin.php#privacy', {waitUntil:'networkidle'});
         await admin.locator('[name=daily_reach_enabled]').check(); await admin.locator('[name=confirmation]').check();
         await admin.getByRole('button', {name:'Save settings', exact:true}).click();
@@ -380,9 +385,7 @@ try {
       });
       await caseRun('administration shows the metric, limitations and retained history after Strict reset', async (context, attempts) => {
         const page=await visit(context);assert.equal(attempts.length,1);
-        await page.goto(base+'/barelytics/admin.php',{waitUntil:'networkidle'});
-        await page.locator('input[name="password"]').fill('synthetic-browser-admin-password');
-        await page.getByRole('button',{name:'Sign in',exact:true}).click();
+        await signIn(page);
         await page.goto(base+'/barelytics/admin.php?ui=1',{waitUntil:'networkidle'});
         await page.locator('.section-nav a').filter({hasText:'Daily Reach'}).click();
         await page.waitForFunction(()=>document.querySelector('#reach-metrics strong')?.textContent==='1');
