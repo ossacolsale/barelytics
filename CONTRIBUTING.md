@@ -41,6 +41,8 @@ Run the database-backed checks with PDO SQLite enabled, as in the CI workflow. I
 
 Contributors must not add new tracking, identifiers, third-party integrations, or data collection without documenting the privacy impact. Changes to storage, retention, authentication, request validation, or public endpoints should include relevant tests and update the security and privacy documentation.
 
+When reviewing Dependabot updates to GitHub Actions, verify the proposed full commit SHA against the official upstream repository. The regression checks enforce immutable release action references and consistent PHP and Ruby setup commits across CI and Release.
+
 Open an issue for substantial changes, then submit a focused pull request with a clear description and test results. Do not include databases, real analytics data, credentials, or setup tokens.
 
 For shared contract/runtime changes, stage the local UI with

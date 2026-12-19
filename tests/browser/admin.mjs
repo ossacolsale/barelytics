@@ -42,7 +42,11 @@ try {
       page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().includes('.css'))assets.push({url:r.url(),status:r.status(),type:r.headers()['content-type']});});
       for(const prefix of ['/barelytics/','/subdirectory/barelytics/']) {
         await page.goto(base+prefix+'admin.php');
-        if(await page.locator('[name=password]').count()){await page.locator('[name=password]').fill('synthetic-browser-admin-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();}
+        if(await page.locator('[name=password]').count()){
+          await page.locator('[name=password]').fill('synthetic-browser-admin-password');
+          await page.getByRole('button',{name:'Sign in',exact:true}).click();
+          await page.locator('.section-nav a').first().waitFor({state:'visible'});
+        }
         if(name==='webkit'){
           // A genuine inline-style violation outside screenshot capture must
           // remain blocked and reach the application-error collector.
